@@ -1,0 +1,15 @@
+{
+  "name": "Build the refund reports",
+  "tags": {"trellen": "trellen_demo.ledger"},
+  "git_source": {
+    "git_url": "https://github.com/kishorekanthan/ledger-sample",
+    "git_provider": "gitHub",
+    "git_branch": "main"
+  },
+  "tasks": [
+    {
+      "task_key": "build_reports",
+      "notebook_task": {"notebook_path": "jobs/build_reports", "source": "GIT"}
+    }
+  ]
+}
