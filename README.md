@@ -5,7 +5,7 @@ A small refund report on made-up data. No real person, company or payment is in 
 | File | What it is |
 | --- | --- |
 | `reports/refunds_by_day.sql` | The report: refunds and their amount for each day |
-| `reports/refunds_by_country_month.sql` | The report: approved refunds and their amount for each month and customer country |
+| `reports/refunds_by_country_month.sql` | The report: approved refunds, ordered amount and refund rate for each month and customer country |
 | `jobs/build_reports.py` | Builds every report in the folder `reports` |
 | `jobs/build_reports.json` | The Databricks job that runs it from the branch `main` |
 | `setup/made-up-data.sql` | Makes the customers, products, orders and refunds that the reports read |
@@ -24,17 +24,22 @@ To change a report, change its file and merge it. To add one, add a file to `rep
 
 ## refunds_by_country_month
 
-It shows finance which country the refunds come from. It counts approved refunds only, in the month of `approved_on`, from October 2026. Waiting refunds are in no month. So its month totals differ from those of `refunds_by_day`, on purpose.
+It shows finance which country the refunds come from, and which share of the ordered money they are, so that finance can decide which country's refunds to look into first. It starts in October 2026. A refund counts in the month of `approved_on`, an order in the month of `ordered_on`. Waiting refunds are in no month. So its month totals of refunds differ from those of `refunds_by_day`, on purpose.
 
 | Column | What it is |
 | --- | --- |
-| `month` | First day of the month of approval |
-| `country` | The customer's country (refunds, orders, customers), or `Unknown` if there is none |
+| `month` | First day of the month. Refunds count in the month finance approved them (`approved_on`), orders in the month they were placed (`ordered_on`) |
+| `country` | The customer's country (for refunds: refunds, orders, customers. For orders: orders, customers), or `Unknown` if there is none |
 | `refunds` | Number of approved refunds |
 | `amount_eur` | Their sum, in euros |
+| `ordered_amount_eur` | Sum of the orders placed in the month, in euros, before any refund |
+| `refund_rate_pct` | `amount_eur` / `ordered_amount_eur`, in percent with 2 decimals. Empty if nothing was ordered |
 | `month_finished` | `false` for the month in which the table was built, `true` for earlier months |
 | `built_on` | The day of the build, as the data warehouse's current date |
 
-- A country with no approved refund in a month has no row.
+- A country with orders and no approved refund in a month has a row with 0 refunds and a rate of 0.00. A country with refunds and no orders has 0.00 ordered and an empty rate. With neither, it has no row.
+- The rate is not the share of one month's orders that was refunded: refunds approved in a month can belong to orders of an earlier month.
+- October 2026 has no refunds from earlier orders, because the data starts on 2026-10-01. Its rates do not compare fairly with later months.
+- The rate of a month that is not finished (`month_finished` = `false`) can still move.
 - The job has no schedule, so `built_on` shows how old the numbers are.
-- A past month changes if finance corrects a mistake, or if a customer's country is changed: `customers` holds one country for each customer, with no history.
+- A past month changes if finance corrects a mistake, if an order is corrected, or if a customer's country is changed (also for the orders): `customers` holds one country for each customer, with no history.
