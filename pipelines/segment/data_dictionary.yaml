@@ -1,0 +1,71 @@
+# DataDictionaryEntry records for the weekly customer segment pipeline (key: column_id).
+- column_id: customers_clean.customer_id
+  table_name: customers_clean
+  column_name: customer_id
+  description: Customer identifier; unique and non-null, test customers excluded.
+  owner: dbj data team
+- column_id: customers_clean.segment
+  table_name: customers_clean
+  column_name: segment
+  description: Customer source system, upper(trim(source_system)).
+  owner: dbj data team
+- column_id: customers_clean.country
+  table_name: customers_clean
+  column_name: country
+  description: Customer country, upper(trim(country)).
+  owner: dbj data team
+- column_id: customers_clean.customer_since
+  table_name: customers_clean
+  column_name: customer_since
+  description: Date the customer was acquired; earliest value kept when customer_id repeats.
+  owner: dbj data team
+- column_id: segment_weekly.week_start
+  table_name: segment_weekly
+  column_name: week_start
+  description: Monday that starts the week.
+  owner: dbj data team
+- column_id: segment_weekly.segment
+  table_name: segment_weekly
+  column_name: segment
+  description: Customer segment (source system, trimmed and upper-cased).
+  owner: dbj data team
+- column_id: segment_weekly.distinct_customers
+  table_name: segment_weekly
+  column_name: distinct_customers
+  description: Unique customer_id values in the segment and week, test customers excluded.
+  owner: dbj data team
+- column_id: segment_weekly.new_customers
+  table_name: segment_weekly
+  column_name: new_customers
+  description: Customers whose customer_since falls in the Monday-start week.
+  owner: dbj data team
+- column_id: segment_weekly_change.prior_distinct_customers
+  table_name: segment_weekly_change
+  column_name: prior_distinct_customers
+  description: distinct_customers for the segment in the prior week; null in the segment's first week.
+  owner: dbj data team
+- column_id: segment_weekly_change.distinct_customers_change
+  table_name: segment_weekly_change
+  column_name: distinct_customers_change
+  description: distinct_customers minus prior_distinct_customers.
+  owner: dbj data team
+- column_id: segment_weekly_change.distinct_customers_change_pct
+  table_name: segment_weekly_change
+  column_name: distinct_customers_change_pct
+  description: Percent change in distinct_customers against the prior week; null when the prior week is null or zero.
+  owner: dbj data team
+- column_id: segment_weekly_change.prior_new_customers
+  table_name: segment_weekly_change
+  column_name: prior_new_customers
+  description: new_customers for the segment in the prior week; null in the segment's first week.
+  owner: dbj data team
+- column_id: segment_weekly_change.new_customers_change
+  table_name: segment_weekly_change
+  column_name: new_customers_change
+  description: new_customers minus prior_new_customers.
+  owner: dbj data team
+- column_id: segment_weekly_change.new_customers_change_pct
+  table_name: segment_weekly_change
+  column_name: new_customers_change_pct
+  description: Percent change in new_customers against the prior week; null when the prior week is null or zero.
+  owner: dbj data team
